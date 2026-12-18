@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="KeyCraft Studio — Tactile Touch Typing Tutor with 10-finger opposite-hand Shift ergonomics, adaptive weak-key drills, custom passages, dark mode, and real-time WPM telemetry." />
+<meta property="og:title" content="KeyCraft Studio — Touch Typing Tutor" />
+<meta property="og:description" content="Tactile zero-dependency touch typing tutor with 10-finger opposite-hand Shift guidance, adaptive weak-key drills, and WCAG AA accessibility." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#18564f" />
+<title>KeyCraft Studio — Touch Typing Tutor</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<style>
+  :root {
+    --bg: #f3eee5;
+    --surface: #fffdf8;
+    --surface-muted: #ebe4d7;
+    --arena-bg: #faf7f0;
+    --ink: #1a2129;
+    --ink-secondary: #43505e;
+    --border: #d5cbb9;
+    --accent: #18564f;
+    --accent-hover: #12423d;
+    --accent-ink: #ffffff;
+    --accent-soft: #dcece9;
+    --active-sub: #d1fae5;
+    --error: #a61b1b;
+    --error-bg: #fde8e8;
+    --ok: #14532d;
+    --ok-bg: #e7f6ec;
+    --ok-border: #86efac;
+    --warn: #854d0e;
+    --warn-bg: #fef3c7;
+    --warn-border: #d97706;
+    --bad-border: #ef4444;
+    --shadow: rgba(26, 33, 41, 0.05);
+
+    /* 10-Finger muted tactile keycap tints (all >= 7:1 contrast against --ink #1a2129) */
+    --f-lp: #f2dfd8;
+    --f-lr: #f3ead4;
+    --f-lm: #dfece3;
+    --f-li: #dce8f2;
+    --f-ri: #e2e3f4;
+    --f-rm: #e3ece2;
+    --f-rr: #f1e9d8;
+    --f-rp: #f0dfe4;
+    --f-th: #e8e2d7;
+    --key-border: #bdb2a0;
+    --key-bevel: #bfb5a3;
+    --swatch-border: #aba08e;
+    --current-bg: #dbece9;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #161a1e;
+    --surface: #20262c;
+    --surface-muted: #2b333b;
+    --arena-bg: #191e23;
+    --ink: #f3efe6;
+    --ink-secondary: #c2cad2;
+    --border: #3a444f;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-ink: #0f172a;
+    --accent-soft: #173a36;
+    --active-sub: #0f2e2a;
+    --error: #fca5a5;
+    --error-bg: #451a1a;
+    --ok: #86efac;
+    --ok-bg: #133120;
+    --ok-border: #22c55e;
+    --warn: #fde68a;
+    --warn-bg: #3b2a0d;
+    --warn-border: #f59e0b;
+    --bad-border: #f87171;
+    --shadow: rgba(0, 0, 0, 0.35);
+
+    /* Warm Mechanical Slate 10-finger tints (all >= 7:1 contrast against --ink #f3efe6) */
+    --f-lp: #3a2d2b;
+    --f-lr: #3a3426;
+    --f-lm: #28362e;
+    --f-li: #25333f;
+    --f-ri: #28313d;
+    --f-rm: #29362b;
+    --f-rr: #383327;
+    --f-rp: #382c31;
+    --f-th: #2f3439;
+    --key-border: #48535f;
+    --key-bevel: #111519;
+    --swatch-border: #667380;
+    --current-bg: #1b3d3a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .studio-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(14px, 2.2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand-sub {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button, select, .btn-link {
+    font: inherit;
+    font-size: 0.84rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 11px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 120ms ease, transform 80ms ease;
+  }
+
+  button:hover, select:hover, .btn-link:hover {
+    background: var(--surface-muted);
+  }
+
+  button:focus-visible, select:focus-visible, .btn-link:focus-visible, .typing-arena:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button.primary-btn {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  button.primary-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  button.lesson-tab[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  button.compact-btn {
+    font-size: 0.78rem;
+    padding: 4px 9px;
+  }
+
+  .lesson-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .selftest-badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-left: auto;
+  }
+
+  .selftest-badge:empty { display: none; }
+  .selftest-badge.fail {
+    color: var(--error);
+    background: var(--error-bg);
+    border-color: var(--bad-border);
+  }
+
+  .alert-banner {
+    display: none;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-border);
+  }
+
+  .alert-banner.visible { display: block; }
+
+  /* HUD Metrics Strip */
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+
+  .metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .metric-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  .metric-value {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .metric-value.accent { color: var(--accent); }
+
+  /* Typing Arena */
+  .typing-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(16px, 2.4vw, 26px);
+    box-shadow: 0 3px 10px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .shift-hint {
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .shift-hint:empty { display: none; }
+
+  .typing-arena {
+    font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: clamp(1.12rem, 1.9vw, 1.45rem);
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--arena-bg);
+    border: 1px solid var(--border);
+    min-height: 112px;
+    cursor: text;
+    user-select: none;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .char {
+    display: inline;
+    padding: 1px 0;
+    border-radius: 3px;
+    color: var(--ink-secondary);
+  }
+
+  .char.correct {
+    color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  /* Non-color-only error cue: bold high-contrast ink + wavy underline + solid bottom bar */
+  .char.incorrect {
+    color: var(--error);
+    background: var(--error-bg);
+    text-decoration: underline wavy var(--error) 2px;
+    text-underline-offset: 3px;
+    border-bottom: 2px solid var(--error);
+    font-weight: 700;
+  }
+
+  .char.current {
+    color: var(--ink);
+    background: var(--current-bg);
+    border-bottom: 3px solid var(--accent);
+    font-weight: 700;
+  }
+
+  .progress-rail {
+    height: 6px;
+    width: 100%;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 90ms ease-out;
+  }
+
+  .completion-panel {
+    display: none;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--ok);
+    font-size: 0.92rem;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .completion-panel.visible { display: flex; }
+
+  /* Interactive Virtual QWERTY Keyboard */
+  .keyboard-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(12px, 1.8vw, 18px);
+    box-shadow: 0 3px 10px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kb-row {
+    display: flex;
+    gap: clamp(3px, 0.5vw, 6px);
+    width: 100%;
+  }
+
+  .keycap {
+    flex: var(--u, 1) 1 0;
+    min-width: 0;
+    height: clamp(38px, 4.8vw, 48px);
+    border-radius: 7px;
+    border: 1px solid var(--key-border);
+    box-shadow: 0 3px 0 var(--key-bevel);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: clamp(0.72rem, 1.05vw, 0.88rem);
+    font-weight: 600;
+    color: var(--ink);
+    position: relative;
+    user-select: none;
+    transition: transform 70ms ease, box-shadow 70ms ease, background-color 90ms ease;
+    padding: 2px;
+  }
+
+  .keycap .sub {
+    font-size: 0.65em;
+    color: var(--ink-secondary);
+    line-height: 1;
+  }
+
+  .keycap[data-finger="lp"] { background: var(--f-lp); }
+  .keycap[data-finger="lr"] { background: var(--f-lr); }
+  .keycap[data-finger="lm"] { background: var(--f-lm); }
+  .keycap[data-finger="li"] { background: var(--f-li); }
+  .keycap[data-finger="ri"] { background: var(--f-ri); }
+  .keycap[data-finger="rm"] { background: var(--f-rm); }
+  .keycap[data-finger="rr"] { background: var(--f-rr); }
+  .keycap[data-finger="rp"] { background: var(--f-rp); }
+  .keycap[data-finger="th"] { background: var(--f-th); }
+
+  /* Tactile F & J homing bumps */
+  .keycap.homing::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink-secondary);
+  }
+
+  .keycap.active,
+  .keycap.is-target {
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border-color: var(--accent-hover);
+    box-shadow: 0 3px 0 #0d332f;
+  }
+
+  .keycap.active .sub,
+  .keycap.is-target .sub {
+    color: var(--active-sub);
+  }
+
+  .keycap.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--key-bevel);
+  }
+
+  .keycap.hit-flash {
+    background: #166534 !important;
+    color: #ffffff !important;
+  }
+
+  .keycap.miss-flash {
+    background: #a61b1b !important;
+    color: #ffffff !important;
+  }
+
+  .finger-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-top: 6px;
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 1px solid var(--swatch-border);
+    display: inline-block;
+  }
+
+  /* Diagnostics: Heatmap & Session History */
+  .diagnostics-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 14px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .panel h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .panel-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .heatmap-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .heat-cell {
+    min-width: 34px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    text-align: center;
+    font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    background: var(--arena-bg);
+    color: var(--ink);
+  }
+
+  .heat-cell.heat-good { background: var(--ok-bg); border-color: var(--ok-border); }
+  .heat-cell.heat-warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .heat-cell.heat-bad  { background: var(--error-bg); border-color: var(--bad-border); font-weight: 700; }
+
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--arena-bg);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-note {
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    margin: 0;
+  }
+
+  /* Custom Passage Modal */
+  dialog#custom-modal {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 20px;
+    width: min(560px, calc(100vw - 28px));
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  }
+
+  dialog#custom-modal::backdrop {
+    background: rgba(15, 23, 30, 0.52);
+  }
+
+  dialog#custom-modal h2 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+  }
+
+  dialog#custom-modal p {
+    margin: 0 0 10px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  dialog#custom-modal textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--arena-bg);
+    color: var(--ink);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    resize: vertical;
+  }
+
+  .modal-error {
+    color: var(--error);
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-height: 18px;
+    margin: 6px 0 8px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  footer.studio-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  footer.studio-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  footer.studio-footer a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 820px) {
+    .metrics-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .diagnostics-grid { grid-template-columns: 1fr; }
+    .selftest-badge { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="studio-shell">
+  <header class="topbar">
+    <div class="brand">
+      <h1>KeyCraft Studio</h1>
+      <span class="brand-sub">Tactile Touch Typing Tutor</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btn-adaptive" data-mode="adaptive" class="primary-btn" type="button">Adaptive Weak-Key Drill</button>
+      <button id="btn-custom" type="button">Custom Text</button>
+      <button id="btn-restart" type="button" title="Restart lesson (Esc)">Restart (Esc)</button>
+      <button id="btn-sound" type="button" aria-pressed="true">Sound: On</button>
+      <button id="btn-theme" type="button" aria-pressed="false" title="Toggle Sunlit Stone / Mechanical Slate theme">Theme: Stone</button>
+      <button id="btn-selftest" type="button">Self-Test</button>
+      <a href="/lab.html" class="btn-link">Eval &amp; DOE Lab</a>
+    </div>
+  </header>
+
+  <nav class="lesson-strip" aria-label="Progressive typing lessons">
+    <button class="lesson-tab" data-lesson="home" aria-pressed="true" type="button">1. Home Row</button>
+    <button class="lesson-tab" data-lesson="top" aria-pressed="false" type="button">2. Top Row</button>
+    <button class="lesson-tab" data-lesson="bottom" aria-pressed="false" type="button">3. Bottom Row</button>
+    <button class="lesson-tab" data-lesson="shift" aria-pressed="false" type="button">4. Shift &amp; Punctuation</button>
+    <button class="lesson-tab" data-lesson="words" aria-pressed="false" type="button">5. Words &amp; Flow</button>
+    <button class="lesson-tab" data-lesson="code" aria-pressed="false" type="button">6. Code &amp; Symbols</button>
+    <button class="lesson-tab" data-lesson="numbers" aria-pressed="false" type="button">7. Numbers &amp; Data</button>
+    <span id="selftest-status" class="selftest-badge" aria-live="polite"></span>
+  </nav>
+
+  <div id="capslock-banner" class="alert-banner" role="alert">CapsLock is ON — switch off CapsLock to keep case accuracy clean.</div>
+  <div id="storage-banner" class="alert-banner" role="status">Local storage is restricted in this browser; telemetry stays active for this session.</div>
+
+  <main>
+    <section class="metrics-bar" data-section="hud" aria-label="Live typing metrics">
+      <div class="metric-cell">
+        <span class="metric-label">Gross WPM</span>
+        <span class="metric-value accent" data-metric="gross-wpm">0</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Net WPM</span>
+        <span class="metric-value" data-metric="net-wpm">0</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Accuracy</span>
+        <span class="metric-value" data-metric="accuracy">100%</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Elapsed</span>
+        <span class="metric-value" data-metric="elapsed">0.0s</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Errors</span>
+        <span class="metric-value" data-metric="errors">0</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Rhythm</span>
+        <span class="metric-value" data-metric="rhythm">100</span>
+      </div>
+    </section>
+
+    <section class="typing-stage" data-section="prompt" aria-label="Typing practice area" style="margin-top: 14px;">
+      <div class="stage-header">
+        <span id="lesson-title">Lesson 1: Home Row Foundations — Click here or start typing</span>
+        <span id="shift-hint" class="shift-hint" aria-live="polite"></span>
+      </div>
+
+      <div
+        id="typing-prompt"
+        class="typing-arena"
+        data-typing-prompt="true"
+        tabindex="0"
+        role="textbox"
+        aria-label="Touch typing prompt"
+        aria-multiline="true"
+      ></div>
+
+      <div class="progress-rail" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="completion-panel" class="completion-panel" role="status" aria-live="polite">
+        <span id="completion-summary"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-next-adaptive" type="button" class="primary-btn">Practice Weak Keys</button>
+          <button id="btn-replay" type="button">Repeat Lesson</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="keyboard-section" data-section="keyboard" aria-label="Interactive QWERTY finger keyboard" style="margin-top: 14px;">
+      <div id="virtual-keyboard" class="virtual-keyboard"></div>
+      <div class="finger-legend" aria-label="10-finger color legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--f-lp)"></span>L Pinky</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-lr)"></span>L Ring</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-lm)"></span>L Middle</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-li)"></span>L Index</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-ri)"></span>R Index</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-rm)"></span>R Middle</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-rr)"></span>R Ring</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-rp)"></span>R Pinky</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--f-th)"></span>Thumbs</span>
+      </div>
+    </section>
+
+    <section class="diagnostics-grid" style="margin-top: 14px;">
+      <div class="panel" data-section="heatmap">
+        <div class="panel-header">
+          <h2>Per-Key Accuracy &amp; Latency Heatmap</h2>
+          <div class="panel-actions">
+            <button id="btn-export-json" class="compact-btn" type="button">Export JSON</button>
+            <button id="btn-reset-stats" class="compact-btn" type="button">Reset Stats</button>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="heatmap-grid">
+          <p class="empty-note">Type a lesson to build your per-key diagnostics.</p>
+        </div>
+      </div>
+      <div class="panel" data-section="history">
+        <div class="panel-header">
+          <h2>Session History</h2>
+        </div>
+        <ul id="session-history" class="history-list">
+          <li class="empty-note">Completed sessions are saved automatically.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <span>Zero-dependency · Offline-ready · Local browser telemetry only</span>
+    <span><a href="/lab.html">Explore Eval &amp; DOE Lab</a></span>
+  </footer>
+</div>
+
+<dialog id="custom-modal" aria-labelledby="custom-modal-title">
+  <h2 id="custom-modal-title">Practice Custom Text</h2>
+  <p>Paste 15 to 500 printable ASCII characters (prose, commands, or code). Whitespace is normalized automatically.</p>
+  <textarea id="custom-text-input" maxlength="500" placeholder="Enter your own typing passage here..."></textarea>
+  <div id="custom-modal-error" class="modal-error" role="alert"></div>
+  <div class="modal-actions">
+    <button id="btn-custom-cancel" type="button">Cancel</button>
+    <button id="btn-custom-apply" type="button" class="primary-btn">Start Custom Lesson</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "keycraft_studio_telemetry_v2";
+  const THEME_STORAGE_KEY = "keycraft_studio_theme_v1";
+
+  const LESSONS = {
+    home: {
+      title: "Lesson 1: Home Row Foundations",
+      text: "asdf jkl; fjdk slaj fads lask fall flask dad sad lad ask;"
+    },
+    top: {
+      title: "Lesson 2: Top Row Reach",
+      text: "qwer uiop true quiet power write quote route peer pour type"
+    },
+    bottom: {
+      title: "Lesson 3: Bottom Row Flow",
+      text: "zxcv bnm, calm zone move cabin mix vivid back next zero."
+    },
+    shift: {
+      title: "Lesson 4: Shift & Punctuation",
+      text: "Ask Jack: \"Ready?\" Focus! Keep Left & Right Shift crisp."
+    },
+    words: {
+      title: "Lesson 5: Words & Rhythm",
+      text: "steady rhythm builds lasting speed while keeping every finger relaxed"
+    },
+    code: {
+      title: "Lesson 6: Code & Symbols",
+      text: "const net = (c, e, m) => Math.max(0, (c / 5 - e) / m);"
+    },
+    numbers: {
+      title: "Lesson 7: Numbers & Data",
+      text: "2026: 1440x900 @ 60fps -- 98.5% accuracy across 24,510 keystrokes."
+    }
+  };
+
+  // Complete QWERTY layout with exact KeyboardEvent.code, base/shift chars, hand, and 10-finger zone
+  const KB_ROWS = [
+    [
+      { code: "Backquote", key: "`", shift: "~", f: "lp", hand: "L", u: 1 },
+      { code: "Digit1", key: "1", shift: "!", f: "lp", hand: "L", u: 1 },
+      { code: "Digit2", key: "2", shift: "@", f: "lr", hand: "L", u: 1 },
+      { code: "Digit3", key: "3", shift: "#", f: "lm", hand: "L", u: 1 },
+      { code: "Digit4", key: "4", shift: "$", f: "li", hand: "L", u: 1 },
+      { code: "Digit5", key: "5", shift: "%", f: "li", hand: "L", u: 1 },
+      { code: "Digit6", key: "6", shift: "^", f: "ri", hand: "R", u: 1 },
+      { code: "Digit7", key: "7", shift: "&", f: "ri", hand: "R", u: 1 },
+      { code: "Digit8", key: "8", shift: "*", f: "rm", hand: "R", u: 1 },
+      { code: "Digit9", key: "9", shift: "(", f: "rr", hand: "R", u: 1 },
+      { code: "Digit0", key: "0", shift: ")", f: "rp", hand: "R", u: 1 },
+      { code: "Minus", key: "-", shift: "_", f: "rp", hand: "R", u: 1 },
+      { code: "Equal", key: "=", shift: "+", f: "rp", hand: "R", u: 1 },
+      { code: "Backspace", key: "Backspace", label: "Bksp", f: "rp", hand: "R", u: 1.8 }
+    ],
+    [
+      { code: "Tab", key: "Tab", label: "Tab", f: "lp", hand: "L", u: 1.4 },
+      { code: "KeyQ", key: "q", shift: "Q", f: "lp", hand: "L", u: 1 },
+      { code: "KeyW", key: "w", shift: "W", f: "lr", hand: "L", u: 1 },
+      { code: "KeyE", key: "e", shift: "E", f: "lm", hand: "L", u: 1 },
+      { code: "KeyR", key: "r", shift: "R", f: "li", hand: "L", u: 1 },
+      { code: "KeyT", key: "t", shift: "T", f: "li", hand: "L", u: 1 },
+      { code: "KeyY", key: "y", shift: "Y", f: "ri", hand: "R", u: 1 },
+      { code: "KeyU", key: "u", shift: "U", f: "ri", hand: "R", u: 1 },
+      { code: "KeyI", key: "i", shift: "I", f: "rm", hand: "R", u: 1 },
+      { code: "KeyO", key: "o", shift: "O", f: "rr", hand: "R", u: 1 },
+      { code: "KeyP", key: "p", shift: "P", f: "rp", hand: "R", u: 1 },
+      { code: "BracketLeft", key: "[", shift: "{", f: "rp", hand: "R", u: 1 },
+      { code: "BracketRight", key: "]", shift: "}", f: "rp", hand: "R", u: 1 },
+      { code: "Backslash", key: "\\", shift: "|", f: "rp", hand: "R", u: 1.4 }
+    ],
+    [
+      { code: "CapsLock", key: "CapsLock", label: "Caps", f: "lp", hand: "L", u: 1.7 },
+      { code: "KeyA", key: "a", shift: "A", f: "lp", hand: "L", u: 1 },
+      { code: "KeyS", key: "s", shift: "S", f: "lr", hand: "L", u: 1 },
+      { code: "KeyD", key: "d", shift: "D", f: "lm", hand: "L", u: 1 },
+      { code: "KeyF", key: "f", shift: "F", f: "li", hand: "L", u: 1, homing: true },
+      { code: "KeyG", key: "g", shift: "G", f: "li", hand: "L", u: 1 },
+      { code: "KeyH", key: "h", shift: "H", f: "ri", hand: "R", u: 1 },
+      { code: "KeyJ", key: "j", shift: "J", f: "ri", hand: "R", u: 1, homing: true },
+      { code: "KeyK", key: "k", shift: "K", f: "rm", hand: "R", u: 1 },
+      { code: "KeyL", key: "l", shift: "L", f: "rr", hand: "R", u: 1 },
+      { code: "Semicolon", key: ";", shift: ":", f: "rp", hand: "R", u: 1 },
+      { code: "Quote", key: "'", shift: "\"", f: "rp", hand: "R", u: 1 },
+      { code: "Enter", key: "Enter", label: "Enter", f: "rp", hand: "R", u: 2.1 }
+    ],
+    [
+      { code: "ShiftLeft", key: "Shift", label: "L Shift", f: "lp", hand: "L", u: 2.2 },
+      { code: "KeyZ", key: "z", shift: "Z", f: "lp", hand: "L", u: 1 },
+      { code: "KeyX", key: "x", shift: "X", f: "lr", hand: "L", u: 1 },
+      { code: "KeyC", key: "c", shift: "C", f: "lm", hand: "L", u: 1 },
+      { code: "KeyV", key: "v", shift: "V", f: "li", hand: "L", u: 1 },
+      { code: "KeyB", key: "b", shift: "B", f: "li", hand: "L", u: 1 },
+      { code: "KeyN", key: "n", shift: "N", f: "ri", hand: "R", u: 1 },
+      { code: "KeyM", key: "m", shift: "M", f: "ri", hand: "R", u: 1 },
+      { code: "Comma", key: ",", shift: "<", f: "rm", hand: "R", u: 1 },
+      { code: "Period", key: ".", shift: ">", f: "rr", hand: "R", u: 1 },
+      { code: "Slash", key: "/", shift: "?", f: "rp", hand: "R", u: 1 },
+      { code: "ShiftRight", key: "Shift", label: "R Shift", f: "rp", hand: "R", u: 2.6 }
+    ],
+    [
+      { code: "Space", key: " ", label: "Space", f: "th", hand: "T", u: 6.5 }
+    ]
+  ];
+
+  // Reverse lookup: printable character -> { code, needsShift, shiftCode, hand }
+  const CHAR_MAP = new Map();
+  for (const row of KB_ROWS) {
+    for (const def of row) {
+      if (def.key && def.key.length === 1) {
+        CHAR_MAP.set(def.key, { code: def.code, needsShift: false, shiftCode: null, hand: def.hand });
+      }
+      if (def.shift && def.shift.length === 1) {
+        const oppShift = def.hand === "L" ? "ShiftRight" : "ShiftLeft";
+        CHAR_MAP.set(def.shift, { code: def.code, needsShift: true, shiftCode: oppShift, hand: def.hand });
+      }
+    }
+  }
+
+  // Click-free Web Audio Synthesizer
+  const AudioSynth = (() => {
+    let ctx = null;
+    let enabled = true;
+    const ensureCtx = () => {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    };
+    return {
+      isEnabled: () => enabled,
+      toggle: () => { enabled = !enabled; return enabled; },
+      play: (type) => {
+        if (!enabled) return;
+        try {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type === "miss" ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(type === "miss" ? 190 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(type === "miss" ? 115 : 280, now + 0.045);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(type === "miss" ? 0.08 : 0.045, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } catch (_) {
+          // Graceful audio fallback in headless or restricted contexts
+        }
+      }
+    };
+  })();
+
+  // Fault-tolerant Telemetry Storage
+  const TelemetryStore = (() => {
+    const empty = () => ({ keyStats: {}, sessions: [] });
+    let memoryState = empty();
+    const banner = document.getElementById("storage-banner");
+
+    const load = () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            memoryState = {
+              keyStats: parsed.keyStats || {},
+              sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+            };
+          }
+        }
+      } catch (_) {
+        banner.classList.add("visible");
+      }
+      return memoryState;
+    };
+
+    const save = (stateObj) => {
+      memoryState = stateObj;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+      } catch (_) {
+        banner.classList.add("visible");
+      }
+    };
+
+    const clear = () => {
+      memoryState = empty();
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {
+        banner.classList.add("visible");
+      }
+      return memoryState;
+    };
+
+    return { load, save, clear, get: () => memoryState };
+  })();
+
+  // Pure Metrics Calculator (Zero-Division & NaN Proof)
+  function computeMetrics(st, nowMs) {
+    let elapsedMs = 0;
+    if (st.phase === "RUNNING" && st.startMs !== null) {
+      elapsedMs = Math.max(0, nowMs - st.startMs);
+    } else if (st.phase === "COMPLETED" && st.startMs !== null && st.endMs !== null) {
+      elapsedMs = Math.max(0, st.endMs - st.startMs);
+    }
+
+    const totalTyped = st.cursor;
+    const uncorrectedErrors = st.charStates.reduce((acc, s) => acc + (s === "incorrect" ? 1 : 0), 0);
+
+    let grossWpm = 0;
+    let netWpm = 0;
+    if (totalTyped > 0 && elapsedMs > 0) {
+      const minutes = Math.max(elapsedMs, 100) / 60000;
+      grossWpm = (totalTyped / 5) / minutes;
+      netWpm = Math.max(0, ((totalTyped / 5) - uncorrectedErrors) / minutes);
+    }
+
+    const accuracy = st.totalKeystrokes === 0
+      ? 100
+      : Math.max(0, Math.min(100, (st.correctKeystrokes / st.totalKeystrokes) * 100));
+
+    // Rhythm Consistency: 100 * exp(-CV) over valid IKIs <= 2000ms
+    const validIkis = st.ikis.filter((d) => d > 0 && d <= 2000);
+    let rhythm = 100;
+    if (validIkis.length >= 2) {
+      const mean = validIkis.reduce((a, b) => a + b, 0) / validIkis.length;
+      if (mean > 0) {
+        const variance = validIkis.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / validIkis.length;
+        const cv = Math.sqrt(variance) / mean;
+        rhythm = Math.max(0, Math.min(100, Math.round(100 * Math.exp(-cv))));
+      }
+    }
+
+    return {
+      grossWpm: Number.isFinite(grossWpm) ? Math.round(grossWpm) : 0,
+      netWpm: Number.isFinite(netWpm) ? Math.round(netWpm) : 0,
+      accuracy: Number.isFinite(accuracy) ? Math.round(accuracy) : 100,
+      elapsedSec: Number.isFinite(elapsedMs) ? (elapsedMs / 1000) : 0,
+      uncorrectedErrors,
+      rhythm: Number.isFinite(rhythm) ? rhythm : 100
+    };
+  }
+
+  // Adaptive Weak-Key Drill Synthesizer
+  function generateAdaptiveDrill(keyStats) {
+    const entries = Object.entries(keyStats)
+      .filter(([ch, s]) => ch.length === 1 && ch.trim() && s.attempts > 0)
+      .map(([ch, s]) => {
+        const errRate = s.errors / Math.max(1, s.attempts);
+        const avgLat = s.totalLatencyMs / Math.max(1, s.attempts);
+        const latPenalty = Math.max(0, Math.min(2, (avgLat - 180) / 300));
+        const weight = 1 + 6 * errRate + 2 * latPenalty;
+        return { ch, errRate, avgLat, weight };
+      })
+      .sort((a, b) => b.weight - a.weight);
+
+    const weakKeys = entries.slice(0, 3).map((e) => e.ch);
+    const anchors = ["a", "s", "d", "f", "j", "k", "l", "e", "t", "r"];
+    const focus = weakKeys.length > 0 ? weakKeys : ["j", "k", ";"];
+
+    const words = [];
+    for (let w = 0; w < 10; w++) {
+      const k1 = focus[w % focus.length];
+      const k2 = focus[(w + 1) % focus.length];
+      const filler = anchors[(w * 3) % anchors.length];
+      const pattern = w % 2 === 0
+        ? `${k1}${k2}${filler}${k1}`
+        : `${k2}${filler}${k1}${k2}`;
+      words.push(pattern);
+    }
+    return words.join(" ");
+  }
+
+  // DOM References
+  const elPrompt = document.getElementById("typing-prompt");
+  const elLessonTitle = document.getElementById("lesson-title");
+  const elShiftHint = document.getElementById("shift-hint");
+  const elProgress = document.getElementById("progress-fill");
+  const elCompletion = document.getElementById("completion-panel");
+  const elCompletionSummary = document.getElementById("completion-summary");
+  const elKeyboard = document.getElementById("virtual-keyboard");
+  const elHeatmap = document.getElementById("heatmap-grid");
+  const elHistory = document.getElementById("session-history");
+  const elCapsBanner = document.getElementById("capslock-banner");
+  const elSelfTestStatus = document.getElementById("selftest-status");
+  const elThemeBtn = document.getElementById("btn-theme");
+
+  const elCustomModal = document.getElementById("custom-modal");
+  const elCustomInput = document.getElementById("custom-text-input");
+  const elCustomError = document.getElementById("custom-modal-error");
+
+  const elGross = document.querySelector('[data-metric="gross-wpm"]');
+  const elNet = document.querySelector('[data-metric="net-wpm"]');
+  const elAcc = document.querySelector('[data-metric="accuracy"]');
+  const elElapsed = document.querySelector('[data-metric="elapsed"]');
+  const elErrors = document.querySelector('[data-metric="errors"]');
+  const elRhythm = document.querySelector('[data-metric="rhythm"]');
+
+  const keyElsByCode = new Map();
+  let telemetry = TelemetryStore.load();
+  let rafId = null;
+  let suppressPersistence = false;
+  let customModalOpen = false;
+
+  const state = {
+    lessonId: "home",
+    title: LESSONS.home.title,
+    text: LESSONS.home.text,
+    phase: "IDLE", // IDLE | RUNNING | COMPLETED
+    cursor: 0,
+    charStates: [], // 'pending' | 'correct' | 'incorrect'
+    totalKeystrokes: 0,
+    correctKeystrokes: 0,
+    totalErrorsMade: 0,
+    startMs: null,
+    endMs: null,
+    lastKeyMs: null,
+    ikis: []
+  };
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    if (isDark) {
+      document.documentElement.dataset.theme = "dark";
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    elThemeBtn.setAttribute("aria-pressed", String(isDark));
+    elThemeBtn.textContent = isDark ? "Theme: Slate" : "Theme: Stone";
+  }
+
+  function loadTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      applyTheme(saved === "dark" ? "dark" : "light");
+    } catch (_) {
+      applyTheme("light");
+    }
+  }
+
+  function buildKeyboard() {
+    elKeyboard.innerHTML = "";
+    keyElsByCode.clear();
+    for (const row of KB_ROWS) {
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "kb-row";
+      for (const def of row) {
+        const cap = document.createElement("div");
+        cap.className = "keycap" + (def.homing ? " homing" : "");
+        cap.style.setProperty("--u", String(def.u || 1));
+        cap.setAttribute("data-code", def.code);
+        cap.setAttribute("data-key", def.key);
+        cap.setAttribute("data-finger", def.f);
+        cap.setAttribute("aria-hidden", "true");
+
+        if (def.shift && def.key.length === 1 && !/^[a-z]$/.test(def.key)) {
+          const sub = document.createElement("span");
+          sub.className = "sub";
+          sub.textContent = def.shift;
+          cap.appendChild(sub);
+        }
+        const mainLbl = document.createElement("span");
+        mainLbl.textContent = def.label || def.key.toUpperCase();
+        cap.appendChild(mainLbl);
+
+        rowDiv.appendChild(cap);
+        keyElsByCode.set(def.code, cap);
+      }
+      elKeyboard.appendChild(rowDiv);
+    }
+  }
+
+  function renderPrompt() {
+    elPrompt.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < state.text.length; i++) {
+      const sp = document.createElement("span");
+      const ch = state.text[i];
+      sp.className = "char";
+      sp.setAttribute("data-char-index", String(i));
+      sp.setAttribute("data-char", ch);
+      sp.textContent = ch === " " ? "\u00a0" : ch;
+      frag.appendChild(sp);
+    }
+    elPrompt.appendChild(frag);
+    updateCharClasses();
+  }
+
+  function updateCharClasses() {
+    const spans = elPrompt.children;
+    for (let i = 0; i < spans.length; i++) {
+      const sp = spans[i];
+      const st = state.charStates[i] || "pending";
+      const isCur = state.phase !== "COMPLETED" && i === state.cursor;
+      let cls = "char";
+      if (st === "correct") cls += " correct";
+      else if (st === "incorrect") cls += " incorrect";
+      if (isCur) cls += " current";
+      sp.className = cls;
+      sp.setAttribute("data-state", isCur ? "current" : st);
+      if (st === "incorrect") {
+        sp.setAttribute("aria-invalid", "true");
+        sp.setAttribute("data-error-cue", "underline");
+      } else {
+        sp.removeAttribute("aria-invalid");
+        sp.removeAttribute("data-error-cue");
+      }
+    }
+    const pct = state.text.length > 0 ? Math.round((state.cursor / state.text.length) * 100) : 0;
+    elProgress.style.width = `${pct}%`;
+    updateKeyboardTargets();
+  }
+
+  function updateKeyboardTargets() {
+    for (const cap of keyElsByCode.values()) {
+      cap.classList.remove("active", "is-target");
+      cap.removeAttribute("data-active");
+    }
+    if (state.phase === "COMPLETED" || state.cursor >= state.text.length) {
+      elShiftHint.textContent = "";
+      return;
+    }
+    const nextChar = state.text[state.cursor];
+    const info = CHAR_MAP.get(nextChar);
+    if (!info) {
+      elShiftHint.textContent = "";
+      return;
+    }
+    const targetCap = keyElsByCode.get(info.code);
+    if (targetCap) {
+      targetCap.classList.add("active", "is-target");
+      targetCap.setAttribute("data-active", "true");
+    }
+    if (info.needsShift && info.shiftCode) {
+      const shiftCap = keyElsByCode.get(info.shiftCode);
+      if (shiftCap) {
+        shiftCap.classList.add("active", "is-target");
+        shiftCap.setAttribute("data-active", "true");
+      }
+      elShiftHint.textContent = info.shiftCode === "ShiftRight"
+        ? `Hold Right Shift + "${nextChar}"`
+        : `Hold Left Shift + "${nextChar}"`;
+    } else {
+      elShiftHint.textContent = "";
+    }
+  }
+
+  function flashKey(code, kind) {
+    const cap = keyElsByCode.get(code);
+    if (!cap) return;
+    const cls = kind === "hit" ? "hit-flash" : "miss-flash";
+    cap.classList.add("pressed", cls);
+    window.setTimeout(() => {
+      cap.classList.remove("pressed", cls);
+    }, 140);
+  }
+
+  function renderMetrics(nowMs = performance.now()) {
+    const m = computeMetrics(state, nowMs);
+    elGross.textContent = String(m.grossWpm);
+    elNet.textContent = String(m.netWpm);
+    elAcc.textContent = `${m.accuracy}%`;
+    elElapsed.textContent = `${m.elapsedSec.toFixed(1)}s`;
+    elErrors.textContent = String(m.uncorrectedErrors);
+    elRhythm.textContent = String(m.rhythm);
+    return m;
+  }
+
+  function stopTick() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function startTick() {
+    stopTick();
+    const loop = () => {
+      renderMetrics(performance.now());
+      if (state.phase === "RUNNING") {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
+    };
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function renderDiagnostics() {
+    const keys = Object.entries(telemetry.keyStats)
+      .filter(([, s]) => s.attempts > 0)
+      .sort((a, b) => (b[1].errors / b[1].attempts) - (a[1].errors / a[1].attempts));
+
+    if (keys.length === 0) {
+      elHeatmap.innerHTML = '<p class="empty-note">Type a lesson to build your per-key diagnostics.</p>';
+    } else {
+      elHeatmap.innerHTML = "";
+      for (const [ch, s] of keys.slice(0, 28)) {
+        const acc = Math.round(((s.attempts - s.errors) / s.attempts) * 100);
+        const lat = Math.round(s.totalLatencyMs / s.attempts);
+        const cell = document.createElement("div");
+        cell.className = "heat-cell " + (acc >= 92 ? "heat-good" : acc >= 75 ? "heat-warn" : "heat-bad");
+        cell.title = `Key '${ch}': ${acc}% accuracy (${s.errors}/${s.attempts} misses), avg ${lat}ms`;
+        cell.textContent = `${ch === " " ? "SPC" : ch} ${acc}%`;
+        elHeatmap.appendChild(cell);
+      }
+    }
+
+    if (telemetry.sessions.length === 0) {
+      elHistory.innerHTML = '<li class="empty-note">Completed sessions are saved automatically.</li>';
+    } else {
+      elHistory.innerHTML = "";
+      for (const sess of telemetry.sessions.slice(0, 8)) {
+        const li = document.createElement("li");
+        li.className = "history-item";
+        li.setAttribute("data-session-entry", "true");
+        const left = document.createElement("span");
+        left.textContent = sess.lesson;
+        const right = document.createElement("strong");
+        right.textContent = `${sess.netWpm} WPM · ${sess.accuracy}% · R${sess.rhythm}`;
+        li.appendChild(left);
+        li.appendChild(right);
+        elHistory.appendChild(li);
+      }
+    }
+  }
+
+  function loadLesson(lessonId, customText = null, customTitle = null) {
+    stopTick();
+    state.lessonId = lessonId;
+    if (customText !== null) {
+      state.text = customText;
+      state.title = customTitle || "Custom Practice Passage";
+    } else {
+      const def = LESSONS[lessonId] || LESSONS.home;
+      state.text = def.text;
+      state.title = def.title;
+    }
+    state.phase = "IDLE";
+    state.cursor = 0;
+    state.charStates = new Array(state.text.length).fill("pending");
+    state.totalKeystrokes = 0;
+    state.correctKeystrokes = 0;
+    state.totalErrorsMade = 0;
+    state.startMs = null;
+    state.endMs = null;
+    state.lastKeyMs = null;
+    state.ikis = [];
+
+    elLessonTitle.textContent = state.title;
+    elCompletion.classList.remove("visible");
+
+    document.querySelectorAll(".lesson-tab").forEach((btn) => {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-lesson") === lessonId ? "true" : "false");
+    });
+
+    renderPrompt();
+    renderMetrics(performance.now());
+    elPrompt.focus();
+  }
+
+  function recordKeyTelemetry(expectedChar, isCorrect, latencyMs) {
+    if (suppressPersistence) return;
+    const key = expectedChar.toLowerCase();
+    const cur = telemetry.keyStats[key] || { attempts: 0, errors: 0, totalLatencyMs: 0 };
+    cur.attempts += 1;
+    if (!isCorrect) cur.errors += 1;
+    cur.totalLatencyMs += Math.min(2000, Math.max(20, latencyMs));
+    telemetry.keyStats[key] = cur;
+  }
+
+  function completeSession(nowMs) {
+    state.phase = "COMPLETED";
+    state.endMs = nowMs;
+    stopTick();
+    const finalM = renderMetrics(nowMs);
+    elCompletionSummary.textContent =
+      `Completed! Net ${finalM.netWpm} WPM (Gross ${finalM.grossWpm} WPM) · ${finalM.accuracy}% Accuracy · Rhythm ${finalM.rhythm}/100`;
+    elCompletion.classList.add("visible");
+
+    if (!suppressPersistence) {
+      telemetry.sessions.unshift({
+        lesson: state.title,
+        grossWpm: finalM.grossWpm,
+        netWpm: finalM.netWpm,
+        accuracy: finalM.accuracy,
+        rhythm: finalM.rhythm,
+        ts: Date.now()
+      });
+      telemetry.sessions = telemetry.sessions.slice(0, 30);
+      TelemetryStore.save(telemetry);
+      renderDiagnostics();
+    }
+  }
+
+  function handleKeyDown(e) {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+    if (customModalOpen || tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") {
+      return;
+    }
+
+    // CapsLock detection
+    if (typeof e.getModifierState === "function") {
+      const capsOn = e.getModifierState("CapsLock");
+      elCapsBanner.classList.toggle("visible", Boolean(capsOn));
+    }
+
+    // Esc instant restart from any state
+    if (e.key === "Escape") {
+      e.preventDefault();
+      const preserveCustom = state.lessonId === "adaptive" || state.lessonId === "custom";
+      loadLesson(state.lessonId, preserveCustom ? state.text : null, state.title);
+      return;
+    }
+
+    // Suppress Space/Tab page scrolling & focus hijack while typing arena is active
+    if (e.key === " " || e.code === "Space" || e.key === "Tab") {
+      e.preventDefault();
+    }
+
+    // Ignore held-key auto-repeat, shortcuts, IME composition
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
+      return;
+    }
+
+    // Ignore non-printable modifier and navigation keys
+    const NON_PRINTABLE = new Set([
+      "Shift", "Control", "Alt", "Meta", "CapsLock", "Tab",
+      "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+      "Home", "End", "PageUp", "PageDown", "Insert", "Delete", "Enter"
+    ]);
+    if (NON_PRINTABLE.has(e.key) || (e.key.length > 1 && e.key !== "Backspace")) {
+      return;
+    }
+
+    if (state.phase === "COMPLETED") {
+      return;
+    }
+
+    // Backspace correction
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      if (state.cursor > 0) {
+        state.cursor -= 1;
+        state.charStates[state.cursor] = "pending";
+        updateCharClasses();
+        renderMetrics(performance.now());
+      }
+      return;
+    }
+
+    // Valid printable character
+    const now = performance.now();
+    if (state.phase === "IDLE") {
+      state.phase = "RUNNING";
+      state.startMs = now;
+      startTick();
+    }
+
+    const expected = state.text[state.cursor];
+    const isCorrect = e.key === expected;
+    const latency = state.lastKeyMs !== null ? (now - state.lastKeyMs) : 180;
+    if (state.lastKeyMs !== null) {
+      state.ikis.push(now - state.lastKeyMs);
+    }
+    state.lastKeyMs = now;
+
+    state.totalKeystrokes += 1;
+    if (isCorrect) {
+      state.correctKeystrokes += 1;
+      state.charStates[state.cursor] = "correct";
+      AudioSynth.play("hit");
+    } else {
+      state.totalErrorsMade += 1;
+      state.charStates[state.cursor] = "incorrect";
+      AudioSynth.play("miss");
+    }
+
+    recordKeyTelemetry(expected, isCorrect, latency);
+    const keyInfo = CHAR_MAP.get(expected);
+    flashKey(e.code || (keyInfo && keyInfo.code), isCorrect ? "hit" : "miss");
+
+    state.cursor += 1;
+    updateCharClasses();
+
+    if (state.cursor >= state.text.length) {
+      completeSession(now);
+    } else {
+      renderMetrics(now);
+    }
+  }
+
+  function openCustomModal() {
+    customModalOpen = true;
+    elCustomError.textContent = "";
+    elCustomInput.value = state.lessonId === "custom" ? state.text : "";
+    if (typeof elCustomModal.showModal === "function") {
+      elCustomModal.showModal();
+    } else {
+      elCustomModal.setAttribute("open", "");
+    }
+    elCustomInput.focus();
+  }
+
+  function closeCustomModal() {
+    customModalOpen = false;
+    elCustomError.textContent = "";
+    if (typeof elCustomModal.close === "function" && elCustomModal.open) {
+      elCustomModal.close();
+    } else {
+      elCustomModal.removeAttribute("open");
+    }
+    elPrompt.focus();
+  }
+
+  function applyCustomPassage() {
+    const normalized = String(elCustomInput.value || "")
+      .replace(/[\r\n\t]+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    if (normalized.length < 15 || normalized.length > 500) {
+      elCustomError.textContent = "Please enter between 15 and 500 characters.";
+      return;
+    }
+    if (!/^[\x20-\x7E]+$/.test(normalized)) {
+      elCustomError.textContent = "Please use standard printable ASCII characters only.";
+      return;
+    }
+    closeCustomModal();
+    loadLesson("custom", normalized, "Custom Practice Passage");
+  }
+
+  // Event Wiring
+  document.addEventListener("keydown", handleKeyDown);
+  elPrompt.addEventListener("click", () => elPrompt.focus());
+
+  document.querySelectorAll(".lesson-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      loadLesson(btn.getAttribute("data-lesson"));
+    });
+  });
+
+  const launchAdaptive = () => {
+    const drillText = generateAdaptiveDrill(telemetry.keyStats);
+    loadLesson("adaptive", drillText, "Adaptive Weak-Key Drill (Personalized)");
+  };
+
+  const restartCurrent = () => {
+    const preserveCustom = state.lessonId === "adaptive" || state.lessonId === "custom";
+    loadLesson(state.lessonId, preserveCustom ? state.text : null, state.title);
+  };
+
+  document.getElementById("btn-adaptive").addEventListener("click", launchAdaptive);
+  document.getElementById("btn-next-adaptive").addEventListener("click", launchAdaptive);
+  document.getElementById("btn-restart").addEventListener("click", restartCurrent);
+  document.getElementById("btn-replay").addEventListener("click", restartCurrent);
+
+  document.getElementById("btn-sound").addEventListener("click", (ev) => {
+    const on = AudioSynth.toggle();
+    ev.currentTarget.setAttribute("aria-pressed", String(on));
+    ev.currentTarget.textContent = on ? "Sound: On" : "Sound: Off";
+  });
+
+  elThemeBtn.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch (_) {}
+  });
+
+  document.getElementById("btn-custom").addEventListener("click", openCustomModal);
+  document.getElementById("btn-custom-cancel").addEventListener("click", closeCustomModal);
+  document.getElementById("btn-custom-apply").addEventListener("click", applyCustomPassage);
+  elCustomModal.addEventListener("close", () => { customModalOpen = false; });
+
+  document.getElementById("btn-export-json").addEventListener("click", () => {
+    const payload = JSON.stringify(
+      { exportedAt: new Date().toISOString(), app: "KeyCraft Studio", telemetry },
+      null,
+      2
+    );
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "keycraft-telemetry.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  document.getElementById("btn-reset-stats").addEventListener("click", () => {
+    telemetry = TelemetryStore.clear();
+    renderDiagnostics();
+    elPrompt.focus();
+  });
+
+  // Real Behavioral DOM Self-Test Suite (dispatches live KeyboardEvents, restores clean IDLE state)
+  window.__runTypingSelfTests = function runTypingSelfTests() {
+    const results = [];
+    const savedLesson = state.lessonId;
+    const savedText = state.text;
+    const savedTitle = state.title;
+    suppressPersistence = true;
+
+    const assert = (name, cond, detail = "") => {
+      results.push({ name, pass: Boolean(cond), detail });
+    };
+
+    try {
+      loadLesson("home");
+
+      // Test 1: Shift alone does not start timer or create error
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", code: "ShiftLeft", bubbles: true }));
+      assert("shift_alone_ignored", state.phase === "IDLE" && state.cursor === 0 && elErrors.textContent === "0");
+
+      // Test 2: Valid printable starts timer & advances cursor
+      const c0 = state.text[0];
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: c0, code: "KeyA", bubbles: true }));
+      assert("first_printable_advances", state.phase === "RUNNING" && state.cursor === 1);
+
+      // Test 3: Auto-repeat is ignored
+      const c1 = state.text[1];
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: c1, code: "KeyS", repeat: true, bubbles: true }));
+      assert("auto_repeat_ignored", state.cursor === 1);
+
+      // Test 4: Error + Backspace correction
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "z", code: "KeyZ", bubbles: true }));
+      const errActive = state.cursor === 2 && state.charStates[1] === "incorrect";
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", code: "Backspace", bubbles: true }));
+      const rewound = state.cursor === 1 && state.charStates[1] === "pending";
+      assert("error_and_backspace_rewind", errActive && rewound);
+
+      // Test 5: Opposite-hand Shift dual highlight on Shift lesson
+      loadLesson("shift");
+      const firstShiftChar = state.text[0];
+      const activeCodes = Array.from(document.querySelectorAll('.keycap[data-active="true"]')).map((k) => k.getAttribute("data-code"));
+      assert("dual_opposite_shift_highlight", firstShiftChar === "A" && activeCodes.includes("KeyA") && activeCodes.includes("ShiftRight"), activeCodes.join(","));
+
+      // Test 6: Esc reset returns clean IDLE state
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+      assert("esc_resets_idle", state.phase === "IDLE" && state.cursor === 0 && elElapsed.textContent === "0.0s");
+
+      // Test 7: Adaptive drill generator oversamples synthetic weak keys
+      const syntheticDrill = generateAdaptiveDrill({
+        q: { attempts: 10, errors: 9, totalLatencyMs: 4200 },
+        p: { attempts: 10, errors: 8, totalLatencyMs: 3900 },
+        a: { attempts: 20, errors: 0, totalLatencyMs: 2400 }
+      });
+      const nonSpace = syntheticDrill.replace(/\s+/g, "");
+      const weakHits = nonSpace.split("").filter((ch) => ch === "q" || ch === "p").length;
+      assert("adaptive_weak_key_oversampling", weakHits / Math.max(1, nonSpace.length) >= 0.45, `share=${(weakHits / Math.max(1, nonSpace.length)).toFixed(2)}`);
+    } finally {
+      suppressPersistence = false;
+      const preserveCustom = savedLesson === "adaptive" || savedLesson === "custom";
+      loadLesson(savedLesson, preserveCustom ? savedText : null, savedTitle);
+    }
+
+    const passed = results.filter((r) => r.pass).length;
+    return { passed, failed: results.length - passed, total: results.length, results };
+  };
+
+  document.getElementById("btn-selftest").addEventListener("click", () => {
+    const r = window.__runTypingSelfTests();
+    elSelfTestStatus.classList.toggle("fail", r.failed > 0);
+    elSelfTestStatus.textContent = `Self-Tests: ${r.passed}/${r.total} Passed`;
+  });
+
+  // Boot
+  loadTheme();
+  buildKeyboard();
+  renderDiagnostics();
+  loadLesson("home");
+
+  // Register Service Worker over HTTPS only
+  if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "KeyCraft Studio — Touch Typing Tutor",
+  "short_name": "KeyCraft",
+  "description": "Tactile Touch Typing Tutor with 10-finger opposite-hand Shift ergonomics, adaptive weak-key drills, and real-time WPM telemetry.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3eee5",
+  "theme_color": "#18564f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

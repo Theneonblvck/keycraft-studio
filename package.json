@@ -1,0 +1,15 @@
+{
+  "name": "keycraft-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KeyCraft Studio — Tactile Touch Typing Tutor & Eval/DOE Lab (zero-dependency webapp for GCP Firebase Hosting, Cloud Run, and Railway)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "deploy:firebase": "python3 scripts/deploy_firebase_hosting.py"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

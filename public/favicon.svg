@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KeyCraft Studio icon">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#bfb5a3"/>
+  <rect x="4" y="2" width="56" height="52" rx="12" fill="#18564f"/>
+  <rect x="10" y="7" width="44" height="40" rx="8" fill="#1f6a61"/>
+  <text x="32" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="28" font-weight="700" fill="#fffdf8">K</text>
+  <rect x="24" y="41" width="16" height="2.5" rx="1.25" fill="#d1fae5"/>
+</svg>

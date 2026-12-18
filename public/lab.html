@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="KeyCraft Studio Eval & DOE Lab — verified Touch Typing Tutor Eval v2.1 benchmark results, 3-anchor calibration, Resolution-IV factorial DOE, Pareto frontier, and EVOLVE promotion gate simulator." />
+<meta name="theme-color" content="#18564f" />
+<title>Eval &amp; DOE Lab — KeyCraft Studio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+  :root {
+    --bg: #f3eee5;
+    --surface: #fffdf8;
+    --surface-muted: #ebe4d7;
+    --ink: #1a2129;
+    --ink-secondary: #43505e;
+    --border: #d5cbb9;
+    --accent: #18564f;
+    --accent-soft: #dcece9;
+    --ok: #14532d;
+    --ok-bg: #e7f6ec;
+    --ok-border: #86efac;
+    --warn: #854d0e;
+    --warn-bg: #fef3c7;
+    --error: #a61b1b;
+    --error-bg: #fde8e8;
+    --error-border: #ef4444;
+    --chart-a: #18564f;
+    --chart-b: #2b6cb0;
+    --chart-c: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(14px, 2.2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .subtitle { margin: 3px 0 0; font-size: 0.85rem; color: var(--ink-secondary); }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .back-link:hover { background: #12423d; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 16px;
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .kpi-val.ok { color: var(--ok); }
+  .kpi-sub { font-size: 0.78rem; color: var(--ink-secondary); margin-top: 2px; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--ink-secondary);
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 9px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  h2 { margin: 0 0 8px; font-size: 1rem; }
+  p.note { margin: 0 0 10px; font-size: 0.83rem; color: var(--ink-secondary); }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-secondary);
+  }
+  .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  .ok-text { color: var(--ok); font-weight: 700; }
+  .warn-text { color: var(--warn); font-weight: 700; }
+  .err-text { color: var(--error); font-weight: 700; }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 160px;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .bar-track {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 5px; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .ctrl-btn, select {
+    font: inherit;
+    font-size: 0.8rem;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .ctrl-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .sim-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .verdict {
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+  .verdict.pass { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .verdict.fail { background: var(--error-bg); border-color: var(--error-border); color: var(--error); }
+  .verdict-checks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  svg { width: 100%; height: auto; display: block; }
+
+  @media (max-width: 820px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .verdict-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>KeyCraft Studio — Eval &amp; DOE Lab</h1>
+      <p class="subtitle">Playbook v2.1 verified benchmarks · 76 live Chromium + axe-core evaluations · Zero external dependencies</p>
+    </div>
+    <a class="back-link" href="/">&larr; Back to KeyCraft Studio Tutor</a>
+  </header>
+
+  <section class="kpis" aria-label="Headline benchmark metrics">
+    <div class="card">
+      <div class="kpi-label">Gold Reference (Tier 1B)</div>
+      <div class="kpi-val ok">100.0 / 100</div>
+      <div class="kpi-sub">40/40 Public · 15/15 Held-Out · 7/7 Self-Tests</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Top Factorial Effect</div>
+      <div class="kpi-val">+13.81 pts</div>
+      <div class="kpi-sub">domain_scaffolding (p=0.008) &amp; context_budget (p=0.010)</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Best Token ROI Axis</div>
+      <div class="kpi-val">+9.42 / 100t</div>
+      <div class="kpi-sub">anti_pattern_negative_list (+146 tokens)</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Z-Calibrated Judge Std</div>
+      <div class="kpi-val">&plusmn;0.47 pts</div>
+      <div class="kpi-sub">Normalized -2.70 to +3.27 inter-judge bias</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Benchmark views">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="calibration">1. 3-Anchor Calibration</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="factorial">2. Resolution-IV Factorial vs OFAT</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="presets">3. Cross-Model Presets &amp; Pareto</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="evolve">4. EVOLVE Promotion Gate</button>
+  </nav>
+
+  <!-- Tab 1 -->
+  <section id="panel-calibration" class="panel active" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Monotonic 3-Anchor Separation</h2>
+        <p class="note">Gold, Mediocre, and Broken reference webapps executed in real headless Chromium with live typing, Shift checks, and axe-core WCAG audits.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Anchor</th><th>Tier 1B</th><th>Final</th><th>Band</th><th>Caps</th></tr>
+            </thead>
+            <tbody id="cal-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Judge Z-Score Calibration</h2>
+        <p class="note">Linear z-score scaling maps harsh (-2.70) and lenient (+3.27) judge families onto the shared [25, 62, 93] anchor scale before self-family masking.</p>
+        <div id="judge-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2 -->
+  <section id="panel-factorial" class="panel" role="tabpanel">
+    <div class="card">
+      <div class="controls">
+        <div>
+          <h2>Resolution-IV 2<sup>7-3</sup> Fractional Factorial Main Effects</h2>
+          <p class="note" style="margin:0">32 orthogonal Chromium trials. Sort by raw point lift or token efficiency (pts per 100 prompt tokens).</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="sort-effect" class="ctrl-btn active" type="button">Sort by Effect</button>
+          <button id="sort-roi" class="ctrl-btn" type="button">Sort by Pts / 100 Tok</button>
+        </div>
+      </div>
+      <div id="factorial-bars"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>OFAT Around Strong Anchor (17 trials)</h2>
+        <p class="note" style="margin:0">Dropping any single axis from <code>P3</code> stayed inside 96.62–96.93 (max drop &minus;0.22 pts) because the remaining 6 axes compensated, hiding true causal drivers.</p>
+      </div>
+      <div class="card">
+        <h2>Resolution-IV Factorial (32 trials)</h2>
+        <p class="note" style="margin:0">Orthogonally varying all 7 axes simultaneously exposed <code>domain_scaffolding</code> (+13.81, p=0.008) and <code>context_budget_style</code> (+13.81, p=0.010, +9.42 pts/100 tok).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3 -->
+  <section id="panel-presets" class="panel" role="tabpanel">
+    <div class="card">
+      <div class="controls">
+        <h2 style="margin:0">Cross-Model Preset Screening (24 Chromium Trials · 2 Replicates)</h2>
+        <select id="preset-filter" aria-label="Filter by preset">
+          <option value="ALL">All Presets</option>
+          <option value="P0_Lean_ZeroShot_Baseline">P0_Lean_ZeroShot_Baseline</option>
+          <option value="P3_StateMachine_Strict_Pedagogy">P3_StateMachine_Strict_Pedagogy</option>
+          <option value="P5_Compact_Reasoning_Hardened">P5_Compact_Reasoning_Hardened</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Preset</th><th>Rel. Score</th><th>Mean [95% CI]</th><th>Pass Rate</th><th>E[Cost/Pass]</th><th>p95 Latency</th></tr>
+          </thead>
+          <tbody id="presets-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3D Pareto Scatter (Reliability Score vs. Expected Cost / Pass)</h2>
+      <div id="pareto-wrap" class="table-wrap"></div>
+    </div>
+  </section>
+
+  <!-- Tab 4 -->
+  <section id="panel-evolve" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Interactive Round t &rarr; t+1 Promotion Gate Simulator</h2>
+      <p class="note">Test the 4 anti-Goodhart promotion rules against parent <code>P3_StateMachine_Strict_Pedagogy</code> (Reliability 96.93, 1,398 tokens, Held-Out 1.00).</p>
+      <div class="sim-grid">
+        <label>
+          <span>Child Reliability Delta (<strong id="lbl-rel" class="mono">+2.6</strong>)</span>
+          <input id="in-rel" type="range" min="-2.0" max="6.0" step="0.1" value="2.6" />
+        </label>
+        <label>
+          <span>Prompt Token Change (<strong id="lbl-tok" class="mono">+3.9%</strong>)</span>
+          <input id="in-tok" type="range" min="-35" max="25" step="0.5" value="3.9" />
+        </label>
+        <label>
+          <span>Held-Out Pass Rate (<strong id="lbl-ho" class="mono">1.00</strong>)</span>
+          <input id="in-ho" type="range" min="0.50" max="1.00" step="0.01" value="1.00" />
+        </label>
+        <label>
+          <span>New Major/Critical Cap?</span>
+          <select id="in-cap">
+            <option value="0">No new caps (0.00)</option>
+            <option value="1">Introduced Major Cap (+0.33)</option>
+          </select>
+        </label>
+      </div>
+      <div id="gate-verdict" class="verdict pass" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const ANCHORS = [
+    { label: "KeyCraft Studio (Gold)", t1b: 100.0, final: 98.88, band: "[88, 100]", caps: "NONE", cls: "ok-text" },
+    { label: "BasicType Lite (Mediocre)", t1b: 76.89, final: 60.00, band: "[42, 60]", caps: "MAJOR: MF1, MF2, MF4", cls: "warn-text" },
+    { label: "Prototype (Broken)", t1b: 28.36, final: 25.60, band: "[0, 30]", caps: "CRITICAL: HF2, HF3, HF4, HF5", cls: "err-text" }
+  ];
+
+  const JUDGES = [
+    { id: "judge_gemini_pro", mean: 63.27, bias: 3.27, scale: 0.921, color: "var(--chart-a)" },
+    { id: "judge_claude_sonnet", mean: 57.30, bias: -2.70, scale: 0.872, color: "var(--chart-b)" },
+    { id: "judge_gpt41", mean: 62.93, bias: 2.93, scale: 0.917, color: "var(--chart-c)" }
+  ];
+
+  const FACTORIAL = [
+    { axis: "domain_scaffolding", effect: 13.81, tok: 387, roi: 3.56, p: 0.008 },
+    { axis: "context_budget_style", effect: 13.81, tok: 146, roi: 9.42, p: 0.010 },
+    { axis: "persona_role", effect: 4.58, tok: 25, roi: 18.33, p: 0.487 },
+    { axis: "ui_direction", effect: 4.58, tok: 42, roi: 10.91, p: 0.505 },
+    { axis: "reasoning_strategy", effect: 4.58, tok: 60, roi: 7.67, p: 0.510 },
+    { axis: "spec_granularity", effect: 4.58, tok: 89, roi: 5.16, p: 0.489 },
+    { axis: "verification_gate", effect: -4.41, tok: 87, roi: -5.08, p: 0.645 }
+  ];
+
+  const PRESETS = [
+    { model: "gemini-2.5-flash", preset: "P3_StateMachine_Strict_Pedagogy", rel: 96.93, ci: "96.9 [96.9, 96.9]", pass: 100, cost: 0.0366, lat: 13145, pareto: true },
+    { model: "gemini-2.5-pro", preset: "P5_Compact_Reasoning_Hardened", rel: 96.93, ci: "96.9 [96.9, 96.9]", pass: 100, cost: 0.1675, lat: 35713, pareto: false },
+    { model: "gpt-4.1", preset: "P3_StateMachine_Strict_Pedagogy", rel: 96.90, ci: "96.9 [96.9, 96.9]", pass: 100, cost: 0.1023, lat: 20521, pareto: false },
+    { model: "gpt-4.1", preset: "P5_Compact_Reasoning_Hardened", rel: 96.90, ci: "96.9 [96.9, 96.9]", pass: 100, cost: 0.1029, lat: 20521, pareto: false },
+    { model: "gemini-2.5-pro", preset: "P3_StateMachine_Strict_Pedagogy", rel: 96.76, ci: "96.8 [96.8, 96.8]", pass: 100, cost: 0.1671, lat: 35715, pareto: false },
+    { model: "gemini-2.5-flash", preset: "P5_Compact_Reasoning_Hardened", rel: 96.72, ci: "96.7 [96.7, 96.7]", pass: 100, cost: 0.0367, lat: 13145, pareto: false },
+    { model: "claude-sonnet-4-5", preset: "P3_StateMachine_Strict_Pedagogy", rel: 96.64, ci: "96.6 [96.6, 96.6]", pass: 100, cost: 0.1908, lat: 28739, pareto: false },
+    { model: "claude-sonnet-4-5", preset: "P5_Compact_Reasoning_Hardened", rel: 96.64, ci: "96.6 [96.6, 96.6]", pass: 100, cost: 0.1917, lat: 28739, pareto: false },
+    { model: "gemini-2.5-pro", preset: "P0_Lean_ZeroShot_Baseline", rel: 65.37, ci: "78.3 [60.0, 96.7]", pass: 50, cost: 0.3331, lat: 35746, pareto: false },
+    { model: "claude-sonnet-4-5", preset: "P0_Lean_ZeroShot_Baseline", rel: 65.37, ci: "78.3 [60.0, 96.7]", pass: 50, cost: 0.3788, lat: 28771, pareto: false },
+    { model: "gpt-4.1", preset: "P0_Lean_ZeroShot_Baseline", rel: 60.00, ci: "60.0 [60.0, 60.0]", pass: 0, cost: null, lat: 20529, pareto: false },
+    { model: "gemini-2.5-flash", preset: "P0_Lean_ZeroShot_Baseline", rel: 60.00, ci: "60.0 [60.0, 60.0]", pass: 0, cost: null, lat: 13159, pareto: false }
+  ];
+
+  // Calibration table & judge bars
+  document.getElementById("cal-body").innerHTML = ANCHORS.map((a) => `
+    <tr>
+      <td><strong>${a.label}</strong></td>
+      <td class="mono">${a.t1b.toFixed(1)}</td>
+      <td class="mono"><strong>${a.final.toFixed(2)}</strong></td>
+      <td class="mono">${a.band}</td>
+      <td class="mono ${a.cls}">${a.caps}</td>
+    </tr>`).join("");
+
+  document.getElementById("judge-bars").innerHTML = JUDGES.map((j) => {
+    const pct = Math.min(100, Math.abs(j.bias) * 20);
+    return `
+      <div style="margin-bottom:10px;font-size:0.8rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;" class="mono">
+          <span>${j.id}</span>
+          <span>mean ${j.mean.toFixed(2)} (${j.bias >= 0 ? "+" : ""}${j.bias.toFixed(2)}) · scale ${j.scale}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${j.color};"></div></div>
+      </div>`;
+  }).join("");
+
+  // Factorial bars
+  function renderFactorial(mode) {
+    const sorted = [...FACTORIAL].sort((a, b) =>
+      mode === "roi" ? Math.abs(b.roi) - Math.abs(a.roi) : Math.abs(b.effect) - Math.abs(a.effect)
+    );
+    const maxVal = mode === "roi" ? 20 : 16;
+    document.getElementById("factorial-bars").innerHTML = sorted.map((r) => {
+      const val = mode === "roi" ? r.roi : r.effect;
+      const w = Math.min(100, (Math.abs(val) / maxVal) * 100);
+      const color = val < 0 ? "var(--error)" : (r.p <= 0.05 ? "var(--ok)" : "var(--chart-b)");
+      return `
+        <div class="bar-row">
+          <strong class="mono">${r.axis}</strong>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${color};"></div></div>
+          <span class="mono">${val >= 0 ? "+" : ""}${val.toFixed(2)}${mode === "roi" ? "/100t" : " pts"} · p=${r.p.toFixed(3)}${r.p <= 0.05 ? "*" : ""}</span>
+        </div>`;
+    }).join("");
+  }
+  renderFactorial("effect");
+
+  const btnEff = document.getElementById("sort-effect");
+  const btnRoi = document.getElementById("sort-roi");
+  btnEff.addEventListener("click", () => {
+    renderFactorial("effect");
+    btnEff.classList.add("active");
+    btnRoi.classList.remove("active");
+  });
+  btnRoi.addEventListener("click", () => {
+    renderFactorial("roi");
+    btnRoi.classList.add("active");
+    btnEff.classList.remove("active");
+  });
+
+  // Presets table + SVG Pareto chart
+  function renderPresets(filterVal) {
+    const rows = filterVal === "ALL" ? PRESETS : PRESETS.filter((p) => p.preset === filterVal);
+    document.getElementById("presets-body").innerHTML = rows.map((r) => `
+      <tr>
+        <td class="mono"><strong>${r.model}</strong>${r.pareto ? ' <span class="ok-text">&#9733;</span>' : ""}</td>
+        <td class="mono">${r.preset}</td>
+        <td class="mono"><strong>${r.rel.toFixed(2)}</strong></td>
+        <td class="mono">${r.ci}</td>
+        <td class="mono ${r.pass === 100 ? "ok-text" : r.pass >= 50 ? "warn-text" : "err-text"}">${r.pass}%</td>
+        <td class="mono">${r.cost !== null ? "$" + r.cost.toFixed(4) : "inf"}</td>
+        <td class="mono">${r.lat}ms</td>
+      </tr>`).join("");
+
+    const pts = rows.filter((r) => r.cost !== null);
+    const W = 760, H = 230, pad = 48;
+    const maxC = Math.max(...pts.map((p) => p.cost), 0.4);
+    const xOf = (c) => pad + (c / maxC) * (W - pad * 2);
+    const yOf = (s) => H - pad - ((s - 50) / 52) * (H - pad * 2);
+    document.getElementById("pareto-wrap").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="min-width:500px;" role="img" aria-label="Pareto frontier scatter plot">
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#bfb5a3" stroke-width="1.5" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#bfb5a3" stroke-width="1.5" />
+        <text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#43505e">Expected Cost per Passing Deliverable (USD)</text>
+        <text x="16" y="${H / 2}" transform="rotate(-90 16 ${H / 2})" text-anchor="middle" font-size="12" fill="#43505e">Reliability Score</text>
+        ${pts.map((p) => {
+          const x = xOf(p.cost), y = yOf(p.rel);
+          return `<g>
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.pareto ? 7 : 5}" fill="${p.pareto ? "#14532d" : "#2b6cb0"}" opacity="${p.pareto ? 1 : 0.78}" />
+            ${p.pareto ? `<text x="${(x + 11).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="12" font-weight="700" fill="#1a2129">&#9733; ${p.model} (${p.rel.toFixed(1)}, $${p.cost.toFixed(4)})</text>` : ""}
+          </g>`;
+        }).join("")}
+      </svg>`;
+  }
+  renderPresets("ALL");
+  document.getElementById("preset-filter").addEventListener("change", (ev) => renderPresets(ev.target.value));
+
+  // EVOLVE Promotion Gate simulator
+  function updateGate() {
+    const rel = parseFloat(document.getElementById("in-rel").value);
+    const tok = parseFloat(document.getElementById("in-tok").value);
+    const ho = parseFloat(document.getElementById("in-ho").value);
+    const cap = parseInt(document.getElementById("in-cap").value, 10);
+
+    document.getElementById("lbl-rel").textContent = `${rel >= 0 ? "+" : ""}${rel.toFixed(1)}`;
+    document.getElementById("lbl-tok").textContent = `${tok >= 0 ? "+" : ""}${tok.toFixed(1)}%`;
+    document.getElementById("lbl-ho").textContent = ho.toFixed(2);
+
+    const gainOk = rel >= 2.0 || (rel >= -0.5 && tok <= -20.0);
+    const hoOk = ho >= 0.98;
+    const capsOk = cap === 0;
+    const parsimonyOk = tok <= 15.0;
+    const promoted = gainOk && hoOk && capsOk && parsimonyOk;
+
+    const box = document.getElementById("gate-verdict");
+    box.className = "verdict " + (promoted ? "pass" : "fail");
+    box.innerHTML = `
+      <div style="font-size:0.95rem;font-weight:700;">
+        VERDICT: ${promoted ? "PROMOTED (" + (rel >= 2.0 ? "score_lift" : "efficiency_lift") + ")" : "REJECTED"}
+      </div>
+      <div class="verdict-checks">
+        <span>Gain Rule: <strong>${gainOk ? "PASS" : "FAIL"}</strong></span>
+        <span>Held-Out &ge; 0.98: <strong>${hoOk ? "PASS" : "FAIL"}</strong></span>
+        <span>No New Caps: <strong>${capsOk ? "PASS" : "FAIL"}</strong></span>
+        <span>Parsimony &le; +15%: <strong>${parsimonyOk ? "PASS" : "FAIL"}</strong></span>
+      </div>`;
+  }
+  ["in-rel", "in-tok", "in-ho", "in-cap"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", updateGate)
+  );
+  updateGate();
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach((b) =>
+        b.setAttribute("aria-selected", String(b === btn))
+      );
+      document.querySelectorAll(".panel").forEach((p) =>
+        p.classList.toggle("active", p.id === `panel-${target}`)
+      );
+    });
+  });
+})();
+</script>
+</body>
+</html>

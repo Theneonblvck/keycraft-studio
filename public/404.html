@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Page Not Found — KeyCraft Studio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+  :root {
+    --bg: #f3eee5;
+    --surface: #fffdf8;
+    --ink: #1a2129;
+    --ink-secondary: #43505e;
+    --border: #d5cbb9;
+    --accent: #18564f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card {
+    max-width: 460px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(26, 33, 41, 0.05);
+  }
+  .code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+  h1 { margin: 0 0 10px; font-size: 1.25rem; }
+  p { margin: 0 0 20px; color: var(--ink-secondary); font-size: 0.94rem; }
+  .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  a {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  a.primary { background: var(--accent); color: #fff; }
+  a.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="code">404</p>
+    <h1>Key Not Mapped</h1>
+    <p>That page does not exist in KeyCraft Studio. Jump back to the typing arena or inspect the Eval &amp; DOE Lab.</p>
+    <div class="actions">
+      <a class="primary" href="/">Open Typing Tutor</a>
+      <a class="secondary" href="/lab.html">Eval &amp; DOE Lab</a>
+    </div>
+  </main>
+</body>
+</html>
