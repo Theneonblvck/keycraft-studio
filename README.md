@@ -6,7 +6,8 @@ Zero-dependency, offline-ready Touch Typing Tutor webapp forked from [`Theneonbl
 
 ## Live Deployment
 
-- **Google Cloud Run (Starter Tier, `us-west1`)**: https://keycraft-studio-tnz4xm5a4a-uw.a.run.app (companion lab: `/lab`, health check: `/healthz`)
+- **Custom Domain (Google Cloud Run Starter Tier, `us-west1`)**: https://toz-type.cloud.run (companion lab: `/lab`, health check: `/healthz`)
+- **Default Cloud Run URL**: https://keycraft-studio-tnz4xm5a4a-uw.a.run.app
 - **GCP Firebase Hosting (Spark Free Tier)**: https://keycraft-studio.web.app (mirror: https://keycraft-studio.firebaseapp.com)
 - **Companion Eval & DOE Lab**: https://keycraft-studio.web.app/lab
 
