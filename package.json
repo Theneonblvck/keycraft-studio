@@ -1,12 +1,14 @@
 {
   "name": "keycraft-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "KeyCraft Studio — Tactile Touch Typing Tutor & Eval/DOE Lab (zero-dependency webapp for GCP Firebase Hosting, Cloud Run, and Railway)",
+  "description": "KeyCraft Studio — Tactile Touch Typing Tutor & Eval/DOE Lab (GCP-first: Firebase Hosting & Cloud Run)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "deploy:firebase": "python3 scripts/deploy_firebase_hosting.py"
+    "deploy": "python3 scripts/deploy_firebase_hosting.py",
+    "deploy:firebase": "python3 scripts/deploy_firebase_hosting.py",
+    "deploy:cloudrun": "CLOUDSDK_CORE_INTERACTIVE_UX_STYLE=OFF gcloud alpha run deploy keycraft-studio --source . --no-build --base-image=nodejs22 --run-upload --region=us-east1 --allow-unauthenticated --labels=managed-by=antigravity --quiet"
   },
   "engines": {
     "node": ">=20"

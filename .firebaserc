@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "antigrav-project-01",
+    "production": "antigrav-project-01"
+  }
+}

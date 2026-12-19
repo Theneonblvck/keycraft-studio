@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Zero-dependency Firebase Hosting (GCP Spark Free Tier) deployer using REST API v1beta1.
 
-Security rules:
+Account-agnostic project discovery priority:
+  1. FIREBASE_PROJECT_ID env var
+  2. Active `gcloud config get project --quiet`
+  3. `.firebaserc` (`projects.default`, then `projects.production`)
+  4. Accessible ACTIVE projects from `gcloud projects list --limit=20 --quiet`
+
+Security & safety rules:
 - Reads the OAuth access token strictly in memory from CLOUDSDK_AUTH_ACCESS_TOKEN_FILE
   (or `gcloud auth print-access-token` fallback) and NEVER prints, logs, or passes it on CLI.
 - Sends Authorization headers only to firebase.googleapis.com, firebasehosting.googleapis.com,
   and upload-firebasehosting.googleapis.com with x-goog-user-project set to the target project.
-- Refuses to ever deploy to or overwrite the `dr0p-1nfo` default hosting site.
+- Never deploys to or overwrites a project's default site (`site_id == project_id`).
 """
 
 from __future__ import annotations
@@ -27,9 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT_DIR / "public"
-PREFERRED_PROJECT = os.environ.get("FIREBASE_PROJECT_ID", "antigrav-project-01")
-FALLBACK_PROJECT = "dr0p-1nfo"
-SITE_ID_CANDIDATES = [
+BASE_SITE_ID_CANDIDATES = [
     "keycraft-studio",
     "keycraft-typing-studio",
     "keycraft-studio-tutor",
@@ -51,6 +55,68 @@ def _get_access_token() -> str:
     if not tok:
         raise RuntimeError("Unable to obtain GCP access token in memory.")
     return tok
+
+
+def _discover_candidate_projects() -> List[str]:
+    candidates: List[str] = []
+
+    def _add(pid: str) -> None:
+        cleaned = pid.strip()
+        if cleaned and cleaned != "(unset)" and cleaned not in candidates:
+            candidates.append(cleaned)
+
+    # 1. Explicit env override
+    env_pid = os.environ.get("FIREBASE_PROJECT_ID", "")
+    _add(env_pid)
+
+    # 2. Active gcloud config project
+    try:
+        proc = subprocess.run(
+            ["gcloud", "--quiet", "config", "get", "project"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if proc.returncode == 0:
+            _add(proc.stdout)
+    except Exception:
+        pass
+
+    # 3. .firebaserc (default -> production)
+    fb_rc = ROOT_DIR / ".firebaserc"
+    if fb_rc.exists():
+        try:
+            rc_data = json.loads(fb_rc.read_text(encoding="utf-8")).get("projects", {})
+            _add(str(rc_data.get("default", "")))
+            _add(str(rc_data.get("production", "")))
+        except (OSError, ValueError):
+            pass
+
+    # 4. Accessible ACTIVE projects for the currently signed-in account
+    try:
+        proc = subprocess.run(
+            [
+                "gcloud",
+                "--quiet",
+                "projects",
+                "list",
+                "--filter=lifecycleState:ACTIVE",
+                "--format=value(projectId)",
+                "--limit=20",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        if proc.returncode == 0:
+            for line in proc.stdout.splitlines():
+                _add(line)
+    except Exception:
+        pass
+
+    return candidates
 
 
 def _api_request(
@@ -86,26 +152,32 @@ def _api_request(
         return exc.code, err_json
 
 
-def _ensure_firebase_project(project_id: str, token: str, enable_apis: bool = False) -> Tuple[bool, str]:
-    if enable_apis:
+def _is_starter_tier_project(project_id: str) -> bool:
+    try:
         proc = subprocess.run(
             [
                 "gcloud",
+                "resource-manager",
+                "tags",
+                "bindings",
+                "list",
+                f"--parent=//cloudresourcemanager.googleapis.com/projects/{project_id}",
+                "--effective",
+                "--filter=namespacedTagValue=google/system:managedBy/GCP-SaaS",
+                "--format=value(namespacedTagValue)",
                 "--quiet",
-                "services",
-                "enable",
-                "firebase.googleapis.com",
-                "firebasehosting.googleapis.com",
-                f"--project={project_id}",
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=15,
             check=False,
         )
-        if proc.returncode != 0:
-            return False, f"services enable failed: {(proc.stderr or proc.stdout).strip()[:300]}"
+        return proc.returncode == 0 and bool(proc.stdout.strip())
+    except Exception:
+        return False
 
+
+def _ensure_firebase_project(project_id: str, token: str, enable_apis: bool = True) -> Tuple[bool, str]:
     status, data = _api_request(
         "GET",
         f"https://firebase.googleapis.com/v1beta1/projects/{project_id}",
@@ -114,6 +186,36 @@ def _ensure_firebase_project(project_id: str, token: str, enable_apis: bool = Fa
     )
     if status == 200 and data.get("state") == "ACTIVE":
         return True, "already_active"
+
+    # Attempt enabling APIs only for non-Starter-Tier projects when needed
+    if status in (403, 404) and enable_apis and not _is_starter_tier_project(project_id):
+        msg = data.get("error", {}).get("message", "")
+        if status == 403 and ("has not been used" in msg or "is disabled" in msg):
+            proc = subprocess.run(
+                [
+                    "gcloud",
+                    "--quiet",
+                    "services",
+                    "enable",
+                    "firebase.googleapis.com",
+                    "firebasehosting.googleapis.com",
+                    f"--project={project_id}",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if proc.returncode != 0:
+                return False, f"services enable failed: {(proc.stderr or proc.stdout).strip()[:300]}"
+            status, data = _api_request(
+                "GET",
+                f"https://firebase.googleapis.com/v1beta1/projects/{project_id}",
+                token,
+                project_id,
+            )
+            if status == 200 and data.get("state") == "ACTIVE":
+                return True, "enabled_and_active"
 
     if status == 404:
         add_status, add_data = _api_request(
@@ -147,8 +249,16 @@ def _ensure_firebase_project(project_id: str, token: str, enable_apis: bool = Fa
     return False, f"firebase project GET HTTP {status}: {msg[:300]}"
 
 
+def _site_candidates(project_id: str) -> List[str]:
+    short_hash = hashlib.sha256(project_id.encode("utf-8")).hexdigest()[:6]
+    explicit_site = os.environ.get("FIREBASE_SITE_ID", "").strip()
+    cands = ([explicit_site] if explicit_site else []) + list(BASE_SITE_ID_CANDIDATES)
+    cands.append(f"keycraft-studio-{short_hash}")
+    return cands
+
+
 def _ensure_site(project_id: str, token: str) -> Tuple[str, str, bool]:
-    """Return (site_id, default_url, created_new)."""
+    """Return (site_id, default_url, created_new). Refuses to overwrite site_id == project_id."""
     status, data = _api_request(
         "GET",
         f"https://firebasehosting.googleapis.com/v1beta1/projects/{project_id}/sites",
@@ -163,18 +273,19 @@ def _ensure_site(project_id: str, token: str) -> Tuple[str, str, bool]:
         s.get("name", "").rsplit("/", 1)[-1]: s
         for s in data.get("sites", [])
     }
+    candidates = _site_candidates(project_id)
 
-    for cand in SITE_ID_CANDIDATES:
+    for cand in candidates:
         if cand in existing_sites:
-            if cand == "dr0p-1nfo":
-                raise RuntimeError("Refusing to touch dr0p-1nfo default site")
+            if cand == project_id:
+                raise RuntimeError(f"Refusing to deploy to default site '{project_id}'")
             default_url = existing_sites[cand].get("defaultUrl") or f"https://{cand}.web.app"
             return cand, default_url, False
 
     last_err = ""
-    for cand in SITE_ID_CANDIDATES:
-        if cand == "dr0p-1nfo":
-            raise RuntimeError("Refusing to touch dr0p-1nfo default site")
+    for cand in candidates:
+        if cand == project_id:
+            continue
         c_status, c_data = _api_request(
             "POST",
             f"https://firebasehosting.googleapis.com/v1beta1/projects/{project_id}/sites?siteId={urllib.parse.quote(cand)}",
@@ -239,25 +350,26 @@ def _load_serving_config() -> Dict[str, Any]:
 def main() -> int:
     token = _get_access_token()
     notes: List[str] = []
+    candidates = _discover_candidate_projects()
+    if not candidates:
+        raise RuntimeError("No accessible GCP projects found for the active gcloud account.")
 
     project_id = ""
-    ok, reason = _ensure_firebase_project(PREFERRED_PROJECT, token, enable_apis=True)
-    if ok:
-        project_id = PREFERRED_PROJECT
-        notes.append(f"Using preferred project {PREFERRED_PROJECT} ({reason}).")
-    else:
-        notes.append(f"Preferred project {PREFERRED_PROJECT} unavailable ({reason}); trying {FALLBACK_PROJECT}.")
-        ok2, reason2 = _ensure_firebase_project(FALLBACK_PROJECT, token, enable_apis=False)
-        if not ok2:
-            raise RuntimeError(f"No usable Firebase project found: {reason} | {reason2}")
-        project_id = FALLBACK_PROJECT
-        notes.append(f"Using fallback project {FALLBACK_PROJECT} ({reason2}).")
+    for cand in candidates:
+        ok, reason = _ensure_firebase_project(cand, token, enable_apis=True)
+        if ok:
+            project_id = cand
+            notes.append(f"Selected project {cand} ({reason}).")
+            break
+        notes.append(f"Skipped {cand} ({reason}).")
+
+    if not project_id:
+        raise RuntimeError("No usable Firebase Hosting project found. Details: " + " | ".join(notes))
 
     site_id, default_url, created_site = _ensure_site(project_id, token)
-    if site_id == "dr0p-1nfo":
-        raise RuntimeError("Refusing to touch dr0p-1nfo default site")
+    if site_id == project_id:
+        raise RuntimeError(f"Refusing to deploy to default site '{project_id}'")
 
-    # Convert firebase.json headers format into REST Header format (glob + dict)
     raw_cfg = _load_serving_config()
     rest_headers = []
     for h in raw_cfg.get("headers", []):
